@@ -1,0 +1,28 @@
+# Generated MCP configuration files
+.mcp.json
+.env
+.env.local
+
+# Old generated folder (from previous version)
+generated/
+
+# macOS
+.DS_Store
+
+# Editor files
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Temporary files
+tmp/
+temp/
+
+Claude.md
+mcp.md
+readme.md
+.claude/
+mcp-servers/

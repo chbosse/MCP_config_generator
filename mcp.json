@@ -1,0 +1,154 @@
+{
+  "_comment": "MCP Server Configurations for AI Tools (Claude, Cursor, etc.)",
+  "_instructions": "1. Copy this to .mcp.json, 2. Remove '_disabled': true for servers you want to use, 3. Configure credentials, 4. Never commit .mcp.json (contains secrets)",
+  "_documentation": "https://modelcontextprotocol.io/",
+  
+  "mcpServers": {
+    
+    "atlassian": {
+      "_description": "Atlassian Rovo MCP - Jira, Confluence, and Compass integration",
+      "_type": "remote",
+      "_auth": "OAuth 2.1 (browser authentication)",
+      "_features": ["search", "create issues", "update pages", "summarize content"],
+      "_setup": "Just add config - first run prompts OAuth",
+      "_availability": "All Atlassian Cloud customers",
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote@latest",
+        "https://mcp.atlassian.com/v1/mcp"
+      ]
+    },
+
+    "github": {
+      "_description": "GitHub MCP - repos, issues, PRs, code search, workflows",
+      "_type": "http",
+      "_auth": "Personal Access Token (PAT) - Bearer token",
+      "_oauth_note": "OAuth not supported in Claude Code (issue #3433). PAT is explicit exception to OAuth requirement.",
+      "_features": ["repo management", "issues & PRs", "code search", "workflows", "branch operations", "file operations"],
+      "_setup_url": "https://github.com/settings/personal-access-tokens/new",
+      "_required_scopes": ["repo (Full control)", "read:org (Read org data)", "read:user (Read user profile)", "workflow (Optional - for GitHub Actions)"],
+      "_setup_steps": [
+        "1. Add GITHUB_MCP_PAT to .env.local (see .env.example)",
+        "2. Copy token from .env.local to replace ghp_YOUR_GITHUB_PAT_HERE below",
+        "3. Enable this server by removing '_disabled' or setting to false"
+      ],
+      "_repo": "https://github.com/github/github-mcp-server",
+      "_docs": "https://docs.github.com/en/copilot/how-tos/provide-context/use-mcp/set-up-the-github-mcp-server",
+      "_issue_tracker": "https://github.com/anthropics/claude-code/issues/3433",
+      "_disabled": false,
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ghp_YOUR_GITHUB_PAT_HERE"
+      }
+    },
+
+    "slack": {
+      "_description": "ID.me Custom Slack MCP - messages, search, DMs, threads, reactions (11 tools + 5 resources)",
+      "_type": "local-python",
+      "_auth": "User OAuth Token (xoxp-)",
+      "_features": ["send messages", "search messages/users/channels", "DMs", "threads", "reactions", "edit/delete"],
+      "_setup": "See Slack MCP section in README.md - custom ID.me implementation with advanced features",
+      "_repo": "~/Development/tools/mcp-servers/slack-integration",
+      "_required_scopes": ["channels:read", "channels:history", "groups:read", "groups:history", "im:read", "im:write", "im:history", "mpim:history", "chat:write", "reactions:write", "users:read", "search:read"],
+      "_official_note": "Official @modelcontextprotocol/server-slack is deprecated - using ID.me custom implementation",
+      "_disabled": false,
+      "command": "uv",
+      "args": ["run", "python", "-m", "slack_mcp.server"],
+      "cwd": "~/mcp-servers/slack-integration",
+      "env": {
+        "SLACK_USER_TOKEN": "xoxp-your-user-token-here"
+      }
+    },
+
+    "figma": {
+      "_description": "Figma MCP - design context, code generation from frames",
+      "_type": "http",
+      "_auth": "OAuth (browser-based)",
+      "_features": ["code generation (React/Vue/HTML)", "design tokens", "components", "Code Connect", "frame analysis"],
+      "_requirements": "Dev/Full seat (not guest/viewer), edit or view file permissions",
+      "_setup_cli": "claude mcp add --transport http figma https://mcp.figma.com/mcp",
+      "_setup_auth": "Type /mcp in Claude Code → Select figma → Authenticate via browser",
+      "_setup_url": "https://developers.figma.com/docs/figma-mcp-server/",
+      "_disabled": false,
+      "type": "http",
+      "url": "https://mcp.figma.com/mcp"
+    },
+
+    "postman": {
+      "_description": "Postman MCP - API testing, collections, flows",
+      "_type": "http",
+      "_auth": "OAuth (browser-based)",
+      "_features": ["API testing", "collections", "flows", "code generation", "API Network access"],
+      "_modes": ["minimal (https://mcp.postman.com/minimal)", "code (https://mcp.postman.com/code)", "full (https://mcp.postman.com/mcp - 100+ tools)"],
+      "_setup": "Just add config - first run prompts OAuth via browser",
+      "_setup_url": "https://learning.postman.com/docs/integrations/mcp/",
+      "_note": "IMPORTANT: Must specify mode endpoint, not base URL. Start with /minimal mode.",
+      "_disabled": false,
+      "type": "http",
+      "url": "https://mcp.postman.com/minimal"
+    },
+
+    "google-mcp": {
+      "_description": "ID.me Google Workspace MCP - Gmail, Calendar, Drive, Docs, Sheets",
+      "_type": "remote",
+      "_auth": "Handled by remote server",
+      "_features": ["Gmail", "Calendar", "Drive", "Docs", "Sheets"],
+      "_setup": "Internal ID.me MCP - See ~/Development/tools/docs/idme-google-mcp-setup.md for SSL cert setup",
+      "_requirements": "SSL certificate configuration required (Node.js trust setup)",
+      "_availability": "ID.me employees only",
+      "_disabled": false,
+      "type": "http",
+      "url": "https://google-workspace.mcp.idme.co/mcp"
+    },
+
+    "secoda": {
+      "_description": "Secoda MCP - data catalog, metadata, lineage, SQL queries (ID.me self-hosted)",
+      "_type": "python",
+      "_auth": "API token",
+      "_features": ["search tables/dashboards", "lineage", "glossary terms", "SQL execution", "permission-aware"],
+      "_repo": "https://github.com/secoda/secoda-mcp",
+      "_setup": "Clone repo, pip install requirements, get API token from https://secoda.idme.co/settings/api",
+      "_availability": "ID.me employees only",
+      "_instance": "https://secoda.idme.co",
+      "_disabled": true,
+      "command": "python",
+      "args": ["/absolute/path/to/secoda-mcp/server.py"],
+      "env": {
+        "API_TOKEN": "your-secoda-api-token",
+        "API_URL": "https://secoda.idme.co/api/v1/"
+      }
+    }
+  },
+
+  "_notes": {
+    "not_available": [
+      "Salesforce - Hosted MCPs coming soon (Agentforce & DX are development/unofficial implementations)",
+      "Totango - No official MCP server found as of 2026-01",
+      "Lucidchart - No official MCP server (use diagram generation servers like SCAST, DocuMCP, UML MCP for similar functionality)",
+      "Sigma - No official MCP server found as of 2026-01"
+    ],
+    
+    "regional_urls": {
+      "secoda_idme": "https://secoda.idme.co/api/v1/ (ID.me self-hosted instance)",
+      "postman_eu": "https://mcp.eu.postman.com/"
+    },
+
+    "security_reminders": [
+      "Never commit .mcp.json to version control",
+      "Use environment variables for sensitive credentials",
+      "Rotate API tokens regularly",
+      "Review OAuth scopes and permissions",
+      "Use read-only tokens when possible"
+    ],
+
+    "setup_priority": [
+      "1. Atlassian (easiest - OAuth, no setup)",
+      "2. GitHub (OAuth or PAT)",
+      "3. Slack (straightforward OAuth setup)",
+      "4. Figma (simple OAuth)",
+      "5. Others (require more configuration)"
+    ]
+  }
+}
